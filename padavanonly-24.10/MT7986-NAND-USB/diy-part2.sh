@@ -48,4 +48,11 @@ rm -rf /tmp/clash.tar.gz >/dev/null 2>&1
 sed -i '/myddns_ipv4/,$d' feeds/packages/net/ddns-scripts/files/etc/config/ddns
 ##-----------------Display fixed frequency info for MT7986A-----------------
 sed -i '/"mediatek"\/\*|"mvebu"\/\*)/i "mediatek/filogic")\n\tcpu_freq="2.0GHz" ;;' package/emortal/autocore/files/generic/cpuinfo
+##-----------------Add honk (kenzok8 24.10 Linux 6.6 experimental channel)-----------------
+# nft-core 硬写的 CONFIG_NFT_QUEUE=n 会压制 kmod-nft-queue，去掉后由 honk 的依赖打开 nft_queue
+sed -i '/CONFIG_NFT_QUEUE=n/d' package/kernel/linux/modules/netfilter.mk
+[ -d "$GITHUB_WORKSPACE/padavanonly-24.10/honk" ] || { echo "honk package missing" >&2; exit 1; }
+rm -rf package/honk package/luci-app-honk
+cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/honk" package/honk
+cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/luci-app-honk" package/luci-app-honk
 
