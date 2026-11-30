@@ -55,4 +55,19 @@ sed -i '/CONFIG_NFT_QUEUE=n/d' package/kernel/linux/modules/netfilter.mk
 rm -rf package/honk package/luci-app-honk
 cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/honk" package/honk
 cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/luci-app-honk" package/luci-app-honk
+##-----------------Force honk selections into .config-----------------
+if [ -n "$CONFIG_FILE" ]; then
+	CFG="$GITHUB_WORKSPACE/$CONFIG_FILE"
+	[ -f "$CFG" ] || { echo "CONFIG_FILE missing: $CFG" >&2; exit 1; }
+	for opt in \
+		CONFIG_PACKAGE_honk=y \
+		CONFIG_PACKAGE_luci-app-honk=y \
+		CONFIG_PACKAGE_kmod-nft-queue=y \
+		CONFIG_PACKAGE_kmod-nfnetlink-queue=y \
+		CONFIG_KERNEL_DEBUG_INFO=y \
+		CONFIG_KERNEL_DEBUG_INFO_BTF=y \
+		CONFIG_KERNEL_CGROUP_BPF=y; do
+		grep -qxF "$opt" "$CFG" || echo "$opt" >> "$CFG"
+	done
+fi
 
