@@ -1,5 +1,7 @@
 # ImmortalWrt MT798X 路由器固件在线自动编译
 
+fork自咖啡猫大佬的仓库，在此基础上添加了honk~~~
+
 ### MTK万能串口救砖：[MediaTek Filogic 系列路由器串口救砖教程](https://www.cnblogs.com/p123/p/18046679)
 ### 我的刷机教程：[Tutorial](https://github.com/lgs2007m/Actions-OpenWrt/tree/main/Tutorial) 可直接下载包含教程的刷机文件：[Router-Flashing-Files](https://github.com/lgs2007m/Actions-OpenWrt/releases/tag/Router-Flashing-Files)
 
