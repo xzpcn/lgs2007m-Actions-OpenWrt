@@ -55,7 +55,25 @@ sed -i '/CONFIG_NFT_QUEUE=n/d' package/kernel/linux/modules/netfilter.mk
 rm -rf package/honk package/luci-app-honk
 cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/honk" package/honk
 cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/luci-app-honk" package/luci-app-honk
-##-----------------Force honk selections into .config-----------------
+##-----------------Add iStore + luci-app-route-tool-----------------
+for p in istore/luci-app-store istore/luci-lib-taskd istore/luci-lib-xterm istore/taskd luci-app-route-tool; do
+	name="${p#istore/}"
+	[ -d "$GITHUB_WORKSPACE/padavanonly-24.10/$p" ] || { echo "package missing: $p" >&2; exit 1; }
+	rm -rf "package/$name"
+	cp -r "$GITHUB_WORKSPACE/padavanonly-24.10/$p" "package/$name"
+done
+# Windows 推送会丢可执行位，luci.mk 用 cp -p 安装 root/，这里补回来
+chmod +x package/luci-app-store/root/bin/is-opkg \
+	package/luci-app-store/root/etc/init.d/istore \
+	package/luci-app-store/root/etc/uci-defaults/luci-app-store \
+	package/luci-app-store/root/usr/libexec/istore/* \
+	package/luci-app-store/root/usr/libexec/istore/ipv4-bin/* \
+	package/luci-app-store/root/usr/libexec/istore/mirror-bin/* \
+	package/luci-app-store/src/root-opkg/usr/libexec/istore/ipkg-build \
+	package/luci-app-store/src/root-opkg/usr/share/opkg/intercept/rm \
+	package/luci-app-route-tool/files/usr/libexec/route-tool \
+	package/luci-app-route-tool/files/usr/libexec/route-tool.d/*.sh
+##-----------------Force package selections into .config-----------------
 if [ -n "$CONFIG_FILE" ]; then
 	CFG="$GITHUB_WORKSPACE/$CONFIG_FILE"
 	[ -f "$CFG" ] || { echo "CONFIG_FILE missing: $CFG" >&2; exit 1; }
@@ -66,7 +84,13 @@ if [ -n "$CONFIG_FILE" ]; then
 		CONFIG_PACKAGE_kmod-nfnetlink-queue=y \
 		CONFIG_KERNEL_DEBUG_INFO=y \
 		CONFIG_KERNEL_DEBUG_INFO_BTF=y \
-		CONFIG_KERNEL_CGROUP_BPF=y; do
+		CONFIG_KERNEL_CGROUP_BPF=y \
+		CONFIG_PACKAGE_luci-app-store=y \
+		CONFIG_PACKAGE_luci-lib-taskd=y \
+		CONFIG_PACKAGE_luci-lib-xterm=y \
+		CONFIG_PACKAGE_taskd=y \
+		CONFIG_PACKAGE_luci-app-route-tool=y \
+		CONFIG_PACKAGE_luci-compat=y; do
 		grep -qxF "$opt" "$CFG" || echo "$opt" >> "$CFG"
 	done
 fi
